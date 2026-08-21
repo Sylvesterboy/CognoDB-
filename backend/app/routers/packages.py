@@ -28,33 +28,23 @@ def search(q: str = Query(min_length=1, max_length=100), limit: int = 20):
     return _guard(queries.search_packages, q, limit)
 
 
-@router.get("/{name}", response_model=PackageDetail)
-def get_package(name: str):
-    pkg = _guard(queries.get_package, name)
-    if pkg is None:
-        raise HTTPException(status_code=404, detail=f"Package '{name}' not found.")
-    maintainers = _guard(queries.get_maintainers, name)
-    pkg["maintainers"] = [m["username"] for m in maintainers]
-    return pkg
-
-
-@router.get("/{name}/dependencies", response_model=list[DependencyEdgeOut])
+@router.get("/{name:path}/dependencies", response_model=list[DependencyEdgeOut])
 def direct_dependencies(name: str):
     return _guard(queries.get_direct_dependencies, name)
 
 
-@router.get("/{name}/dependents", response_model=list[DependencyEdgeOut])
+@router.get("/{name:path}/dependents", response_model=list[DependencyEdgeOut])
 def direct_dependents(name: str):
     rows = _guard(queries.get_direct_dependents, name)
     return [{"name": r["name"], "description": r["description"], "crawled": True, "range": r["range"]} for r in rows]
 
 
-@router.get("/{name}/vulnerabilities", response_model=list[VulnerabilityOut])
+@router.get("/{name:path}/vulnerabilities", response_model=list[VulnerabilityOut])
 def vulnerabilities(name: str):
     return _guard(queries.get_vulnerabilities, name)
 
 
-@router.get("/{name}/tree", response_model=DependencyTreeOut)
+@router.get("/{name:path}/tree", response_model=DependencyTreeOut)
 def dependency_tree(name: str, depth: int = 3):
     # verify the root exists so a typo gives a 404, not an empty tree
     pkg = _guard(queries.get_package, name)
@@ -69,3 +59,13 @@ def dependency_tree(name: str, depth: int = 3):
     edges = [TreeEdge(**row) for row in edge_rows]
 
     return DependencyTreeOut(root=name, nodes=nodes, edges=edges)
+
+
+@router.get("/{name:path}", response_model=PackageDetail)
+def get_package(name: str):
+    pkg = _guard(queries.get_package, name)
+    if pkg is None:
+        raise HTTPException(status_code=404, detail=f"Package '{name}' not found.")
+    maintainers = _guard(queries.get_maintainers, name)
+    pkg["maintainers"] = [m["username"] for m in maintainers]
+    return pkg

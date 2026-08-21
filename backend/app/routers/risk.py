@@ -14,7 +14,7 @@ def _guard(fn, *args, **kwargs):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
-@router.get("/packages/{name}/blast-radius", response_model=BlastRadiusOut)
+@router.get("/packages/{name:path}/blast-radius", response_model=BlastRadiusOut)
 def blast_radius(name: str, depth: int = 5):
     pkg = _guard(queries.get_package, name)
     if pkg is None:
@@ -23,7 +23,7 @@ def blast_radius(name: str, depth: int = 5):
     return BlastRadiusOut(package=name, exposed_count=len(exposed), exposed=exposed)
 
 
-@router.get("/packages/{name}/bus-factor", response_model=BusFactorOut)
+@router.get("/packages/{name:path}/bus-factor", response_model=BusFactorOut)
 def bus_factor(name: str):
     pkg = _guard(queries.get_package, name)
     if pkg is None:

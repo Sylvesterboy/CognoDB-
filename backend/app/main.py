@@ -30,8 +30,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(packages.router)
 app.include_router(risk.router)
+app.include_router(packages.router)
 
 
 @app.get("/api/health", tags=["meta"])
