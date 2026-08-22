@@ -40,3 +40,7 @@ def health():
     UI if CognoDB is unreachable (e.g. a paused free-tier instance)."""
     ok = health_check()
     return {"status": "ok" if ok else "unreachable"}
+
+
+# Set-ExecutionPolicy -Scope Process Bypass
+# .\.venv\Scripts\Activate.ps1
